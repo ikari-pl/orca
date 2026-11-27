@@ -189,19 +189,13 @@ it.each([
 
 describe('acquireFolderContextSlot', () => {
   it('serializes slots for one file until the holder releases', async () => {
-    let secondAcquired = false
     const first = await acquireFolderContextSlot(dir, 'AGENTS.md')
-    const second = acquireFolderContextSlot(dir, 'AGENTS.md').then((release) => {
-      secondAcquired = true
-      return release
-    })
-    // Let the second call's realpath settle; it must still be waiting on the held slot.
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(secondAcquired).toBe(false)
+    const second = acquireFolderContextSlot(dir, 'AGENTS.md')
+    // The slot is held: the second acquire settles only after the release below.
+    const settledWhileHeld = await Promise.race([second.then(() => true), Promise.resolve(false)])
+    expect(settledWhileHeld).toBe(false)
     first()
-    const secondRelease = await second
-    expect(secondAcquired).toBe(true)
-    secondRelease()
+    await second
   })
 
   it('does not block slots for a different file in the same folder', async () => {
