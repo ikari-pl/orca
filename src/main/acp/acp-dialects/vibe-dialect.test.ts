@@ -3,81 +3,23 @@ import { AcpAgentError } from '../transport/acp-errors'
 import { VIBE_ACP_DIALECT } from './vibe-dialect'
 
 describe('Vibe dialect', () => {
-  it('has expected structure', () => {
-    expect(VIBE_ACP_DIALECT.clientCapabilities).toBeDefined()
-    expect(VIBE_ACP_DIALECT.request).toBeDefined()
-    expect(VIBE_ACP_DIALECT.promptFailure).toBeDefined()
+  it('maps -31001 to a rate-limited turn ending', () => {
+    const result = VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-31001, 'Rate limited'), 0)
+    expect(result?.stopReason).toBe('rate_limit')
   })
 
-  it('clientCapabilities includes elicitation.form', () => {
-    expect(VIBE_ACP_DIALECT.clientCapabilities?.elicitation?.form).toBeDefined()
+  it('reports -32000 as requiring sign-in', () => {
+    expect(
+      VIBE_ACP_DIALECT.authenticationRequired?.(new AcpAgentError(-32000, 'Unauthenticated'))
+    ).toBe(true)
+    expect(
+      VIBE_ACP_DIALECT.authenticationRequired?.(new AcpAgentError(-31001, 'Rate limited'))
+    ).toBe(false)
   })
 
-  it('request returns undefined for non-permission methods', () => {
-    const result = VIBE_ACP_DIALECT.request?.('some/other_method', {})
-    expect(result).toBeUndefined()
-  })
-
-  it('request returns undefined when no approval name matches', () => {
-    const result = VIBE_ACP_DIALECT.request?.('session/request_permission', {
-      sessionId: 'session-1',
-      toolCall: {
-        toolCallId: 'call-1',
-        content: [{ type: 'content', content: { type: 'text', text: 'some other text' } }]
-      },
-      options: []
-    })
-    expect(result).toBeUndefined()
-  })
-
-  it('request presents the approval name from session/request_permission', () => {
-    const result = VIBE_ACP_DIALECT.request?.('session/request_permission', {
-      sessionId: 'session-1',
-      requestId: 'req-1',
-      toolCall: {
-        toolCallId: 'call-1',
-        name: 'shell',
-        status: 'pending',
-        content: [
-          {
-            type: 'content',
-            content: { type: 'text', text: 'Requesting approval to run: echo hello' }
-          }
-        ]
-      },
-      options: []
-    })
-    expect(result?.body).toMatchObject({ kind: 'approval', description: 'run: echo hello' })
-  })
-
-  it('request truncates a long approval name to 512 characters', () => {
-    const longCommand = `run: ${'x'.repeat(600)}`
-    const result = VIBE_ACP_DIALECT.request?.('session/request_permission', {
-      sessionId: 'session-1',
-      toolCall: {
-        toolCallId: 'call-1',
-        content: [
-          {
-            type: 'content',
-            content: { type: 'text', text: `Requesting permission to ${longCommand}` }
-          }
-        ]
-      },
-      options: []
-    })
-    const body = result?.body as { description?: string } | undefined
-    expect(body?.description).toHaveLength(512)
-  })
-
-  it('promptFailure maps cancelled and canceled errors to a cancelled turn', () => {
-    for (const message of ['Cancelled by user', 'canceled by user']) {
-      const result = VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-32000, message), 0)
-      expect(result?.stopReason).toBe('cancelled')
-    }
-  })
-
-  it('promptFailure leaves other errors to the default handling', () => {
-    const result = VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-32000, 'rate limited'), 0)
-    expect(result).toBeUndefined()
+  it('leaves other errors to the generic ACP handling', () => {
+    expect(
+      VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-32002, 'Anything else'), 0)
+    ).toBeUndefined()
   })
 })
