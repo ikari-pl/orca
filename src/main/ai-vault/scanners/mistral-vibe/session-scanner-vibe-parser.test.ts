@@ -47,8 +47,10 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
+const MTIME_MS = 1_760_000_000_000
+
 function file(): FileWithMtime {
-  return { path: messagesPath, mtimeMs: Date.now(), modifiedAt: new Date().toISOString() }
+  return { path: messagesPath, mtimeMs: MTIME_MS, modifiedAt: '2026-10-09T10:13:20.000Z' }
 }
 
 describe('Vibe session parser', () => {

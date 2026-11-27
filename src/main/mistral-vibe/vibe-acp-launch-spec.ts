@@ -42,13 +42,11 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   // Model discovery: vibe-acp does not expose a standalone models endpoint.
   // We list via a disposable session (same as Claude/Codex v1).
   modelDiscovery: { kind: 'session', listingNamesConfiguredModel: false },
-  // Absent on purpose: vibe-acp's new_session accepts no sessionMeta and no prompt override,
+  // No `instructions`: vibe-acp's new_session accepts no sessionMeta and no prompt override,
   // so a chat with standing instructions refuses to start rather than silently dropping them.
   compaction: true,
   compactionInstructions: true,
-  // Vibe's session journal format is not documented yet; import lands with a parser.
+  // The app-server resumes by session id; there is no cross-session transcript import path.
   transcriptImport: null,
-  sessionHistory: VIBE_SESSION_HISTORY,
-  // Vibe pty launcher uses the unified harness; every session lands in history.
-  keepsEverySession: true
+  sessionHistory: VIBE_SESSION_HISTORY
 }
