@@ -34,4 +34,5 @@ export type FetchAllCyclePrepared = {
   grokResultPromise: Promise<SettledProviderResult>
   cursorResultPromise: Promise<SettledProviderResult>
   zcodeResultPromise: Promise<SettledProviderResult>
+  mistralVibeResultPromise: Promise<SettledProviderResult>
 }

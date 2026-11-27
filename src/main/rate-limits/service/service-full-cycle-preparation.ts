@@ -9,6 +9,10 @@ import { ZCODE_PLAN_SITE_BASE_URLS } from '../../../shared/agent-accounts/usage-
 import { fetchMiniMaxRateLimits } from '../providers/minimax/minimax-fetcher'
 import { createHash } from 'node:crypto'
 import { fetchOpenCodeGoUsage } from '../providers/opencode-go/opencode-go-usage-source-selection'
+import {
+  fetchMistralVibeRateLimits,
+  mistralVibeAuthConfigured as checkMistralVibeAuth
+} from '../providers/mistral-vibe/mistral-vibe-usage-fetcher'
 import { RateLimitServiceFetchPolicy } from './service-fetch-policy'
 import type { FetchAllCyclePrepared } from './full-cycle-prepared'
 import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
@@ -164,6 +168,12 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       (value) => ({ status: 'fulfilled', value }) as const,
       (reason) => ({ status: 'rejected', reason }) as const
     )
+    const vibeAuthConfigured = await checkMistralVibeAuth()
+    this.mistralVibeAuthConfigured = vibeAuthConfigured
+    const mistralVibeResultPromise = fetchMistralVibeRateLimits().then(
+      (value) => ({ status: 'fulfilled', value }) as const,
+      (reason) => ({ status: 'rejected', reason }) as const
+    )
     // Live display does not waive automated Retry-After gates.
     const claudeFetchGated =
       !this.isClaudeOAuthUsageEnabled() ||
@@ -256,7 +266,8 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       results: [claudeResult, codexResult, opencodeGoResult, kimiResult, miniMaxResult],
       grokResultPromise,
       cursorResultPromise,
-      zcodeResultPromise
+      zcodeResultPromise,
+      mistralVibeResultPromise
     }
   }
 }
