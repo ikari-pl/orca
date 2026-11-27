@@ -86,9 +86,6 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
         eventName === 'userPromptSubmit' ||
         eventName === 'UserPromptSubmit'
       )
-    case 'mistral-vibe':
-      // Why: the ACP chat owns turn boundaries; hook events carry no turn semantics yet.
-      return false
   }
 }
 
@@ -133,7 +130,6 @@ export function isTurnEndEvent(source: AgentHookSource, eventName: unknown): boo
     case 'pi':
     case 'omp':
     case 'prime-agent':
-    case 'mistral-vibe':
       // Why: their done events are status snapshots or milestones that can repeat within one turn.
       return false
   }
@@ -259,8 +255,5 @@ export function extractToolFields(
       return extractJcodeToolFields(eventName, hookPayload)
     case 'kiro':
       return extractKiroToolFields(eventName, hookPayload)
-    case 'mistral-vibe':
-      // Why: no tool fields until its hook events are mapped.
-      return {}
   }
 }

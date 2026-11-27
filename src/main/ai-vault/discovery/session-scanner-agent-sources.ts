@@ -291,6 +291,19 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     extensions: ['.jsonl'],
     // Exclude log, SQLite and materialized-projection sidecars.
     filePredicate: (filePath) => basename(filePath) === 'session.jsonl'
+  },
+  'mistral-vibe': {
+    // Each session sits in its own session_<ts>_<short-id> directory with meta.json beside.
+    rootDirs: (options, wslHomeDirs) =>
+      sessionRootDirs(
+        options.mistralVibeSessionsDir ?? join(homedir(), '.vibe', 'logs', 'session'),
+        wslHomeDirs,
+        ['.vibe', 'logs', 'session']
+      ),
+    extensions: ['.jsonl'],
+    filePredicate: (filePath) => basename(filePath) === 'messages.jsonl',
+    // meta.json lands when a session ends, so recency tracks completion, not the last write.
+    contentDependencyPath: (filePath) => join(dirname(filePath), 'meta.json')
   }
 }
 

@@ -2,7 +2,6 @@ import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { VIBE_ACP_DIALECT } from '../acp/acp-dialects/vibe-dialect'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
-import { deliverVibeInstructions } from '../acp/launch/acp-instructions'
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { VIBE_SESSION_HISTORY } from './vibe-session-history'
 
@@ -43,7 +42,8 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   // Model discovery: vibe-acp does not expose a standalone models endpoint.
   // We list via a disposable session (same as Claude/Codex v1).
   modelDiscovery: { kind: 'session', listingNamesConfiguredModel: false },
-  instructions: deliverVibeInstructions,
+  // Absent on purpose: vibe-acp's new_session accepts no sessionMeta and no prompt override,
+  // so a chat with standing instructions refuses to start rather than silently dropping them.
   compaction: true,
   compactionInstructions: true,
   // Vibe's session journal format is not documented yet; import lands with a parser.

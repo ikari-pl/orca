@@ -1,18 +1,19 @@
 import {
   resumeInvocationFromOptions,
+  sessionFileResumeTargetMatches,
   type StructuredAgentSessionHistory
 } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 
-// Mistral Vibe stores its sessions and sign-in under ~/.vibe (or VIBE_HOME).
-// The ACP server (`vibe-acp`) and the interactive CLI (`vibe`) share this store and session IDs.
-// Session IDs are passed via --session-id on both `vibe` (terminal) and `vibe-acp` (ACP).
+// Mistral Vibe stores sessions and sign-in under ~/.vibe (or VIBE_HOME). The ACP server
+// (vibe-acp) and the interactive CLI (vibe) share the app-server's session store and ids.
+// The CLI resumes with `vibe --resume <uuid>`; a bare --resume opens its session picker.
 export const VIBE_SESSION_HISTORY: StructuredAgentSessionHistory = {
   rowAgents: ['mistral-vibe'],
   rowSessionId: (link) => link.handle.nativeId,
-  // Vibe's CLI uses --session-id <uuid> or --resume for last session in folder.
   parseResumeArgs: (args) =>
     resumeInvocationFromOptions(args, {
       targetless: ['--resume'],
-      markers: ['--session-id']
-    })
+      markers: ['--resume']
+    }),
+  resumeTargetMatches: sessionFileResumeTargetMatches
 }

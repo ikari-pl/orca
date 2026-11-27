@@ -26,6 +26,16 @@ export function hasVibeApiKey(): boolean {
   return Boolean(process.env.MISTRAL_API_KEY)
 }
 
+/** Vibe persists an API key to the OS keyring, with ~/.vibe/.env as its plaintext fallback. */
+async function hasStoredVibeApiKey(): Promise<boolean> {
+  try {
+    const env = await readFile(join(vibeHome(), '.env'), 'utf-8')
+    return /^MISTRAL_API_KEY=.+$/mu.test(env)
+  } catch {
+    return false
+  }
+}
+
 /** Latest entry of vibe's whoami cache; null when absent or unreadable. */
 export async function readVibeWhoamiCache(): Promise<VibeWhoamiEntry | null> {
   try {
@@ -76,14 +86,21 @@ function ok(planType: string | null, monthly: RateLimitWindow | null): ProviderR
   }
 }
 
+/** Auth presence: a whoami entry, an env key, or the key's plaintext fallback on disk. */
+export async function vibeAuthConfigured(whoami: VibeWhoamiEntry | null): Promise<boolean> {
+  return whoami !== null || hasVibeApiKey() || (await hasStoredVibeApiKey())
+}
+
 /**
- * Fetch Mistral Vibe usage. Plan info comes from vibe's local whoami cache; the billing API
- * that reports real usage needs an OAuth token Orca does not hold yet, so windows stay null.
+ * Fetch Mistral Vibe usage. Plan info comes from vibe's local whoami cache. Real usage windows
+ * are out of reach for now: browser-auth and API-key tokens live in the OS keyring, which Orca
+ * does not read, and the only per-session usage vibe reports flows to the chat itself via ACP
+ * usage_update. Windows stay null until vibe exposes an authenticated budget endpoint on disk.
  */
 export async function fetchMistralVibeRateLimits(
   whoami: VibeWhoamiEntry | null
 ): Promise<ProviderRateLimits> {
-  const apiKey = hasVibeApiKey()
+  const apiKey = hasVibeApiKey() || (await hasStoredVibeApiKey())
 
   if (!whoami && !apiKey) {
     return unavailable(

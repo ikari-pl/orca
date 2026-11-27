@@ -11,8 +11,8 @@ import { createHash } from 'node:crypto'
 import { fetchOpenCodeGoUsage } from '../providers/opencode-go/opencode-go-usage-source-selection'
 import {
   fetchMistralVibeRateLimits,
-  hasVibeApiKey,
-  readVibeWhoamiCache
+  readVibeWhoamiCache,
+  vibeAuthConfigured
 } from '../providers/mistral-vibe/mistral-vibe-usage-fetcher'
 import { RateLimitServiceFetchPolicy } from './service-fetch-policy'
 import type { FetchAllCyclePrepared } from './full-cycle-prepared'
@@ -170,8 +170,8 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       (reason) => ({ status: 'rejected', reason }) as const
     )
     const mistralVibeResultPromise = readVibeWhoamiCache()
-      .then((whoami) => {
-        this.mistralVibeAuthConfigured = whoami !== null || hasVibeApiKey()
+      .then(async (whoami) => {
+        this.mistralVibeAuthConfigured = await vibeAuthConfigured(whoami)
         return fetchMistralVibeRateLimits(whoami)
       })
       .then(
