@@ -52,7 +52,8 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       results: [claudeResult, codexResult, opencodeGoResult, kimiResult, miniMaxResult],
       grokResultPromise,
       cursorResultPromise,
-      zcodeResultPromise
+      zcodeResultPromise,
+      mistralVibeResultPromise
     } = prepared
     if (signal.aborted) {
       return
@@ -192,10 +193,11 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
         : this.state.minimax
     })
 
-    const [grokSettled, cursorSettled, zcodeSettled] = await Promise.all([
+    const [grokSettled, cursorSettled, zcodeSettled, mistralVibeSettled] = await Promise.all([
       grokResultPromise,
       cursorResultPromise,
-      zcodeResultPromise
+      zcodeResultPromise,
+      mistralVibeResultPromise
     ])
     if (signal.aborted) {
       return
@@ -222,8 +224,10 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
       previousZcodeAccount !== undefined &&
       zcodeAccount !== undefined &&
       previousZcodeAccount === zcodeAccount
+    const mistralVibe = settleSiblingProviderResult('mistral-vibe', mistralVibeSettled)
     this.trackActiveFailureStreak('grok', grok)
     this.trackActiveFailureStreak('cursor', cursor)
+    this.trackActiveFailureStreak('mistral-vibe', mistralVibe)
     if (shouldApplyZcode) {
       this.trackActiveFailureStreak('zcode', zcode)
     }
@@ -237,7 +241,8 @@ export abstract class RateLimitServiceFullCycleApplication extends RateLimitServ
           ? zcode
           : zcode.status === 'error' && !sameZcodeAccount
             ? zcode
-            : this.applyStalePolicy(zcode, previousState.zcode)
+            : this.applyStalePolicy(zcode, previousState.zcode),
+      mistralVibe: this.applyStalePolicy(mistralVibe, previousState.mistralVibe)
     })
 
     // Published separately so a slow Muse CLI never delays the sibling batch above.
