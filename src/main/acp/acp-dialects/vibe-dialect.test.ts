@@ -3,43 +3,23 @@ import { AcpAgentError } from '../transport/acp-errors'
 import { VIBE_ACP_DIALECT } from './vibe-dialect'
 
 describe('Vibe dialect', () => {
-  it('extracts the command name from a permission request', () => {
-    const result = VIBE_ACP_DIALECT.request?.('session/request_permission', {
-      sessionId: 'session-1',
-      requestId: 'req-1',
-      toolCall: {
-        toolCallId: 'call-1',
-        name: 'shell',
-        status: 'pending',
-        content: [
-          {
-            type: 'content',
-            content: { type: 'text', text: 'Requesting approval to run: echo hello' }
-          }
-        ]
-      },
-      options: []
-    })
-    expect(result?.body).toMatchObject({
-      kind: 'approval',
-      description: 'run: echo hello'
-    })
+  it('maps -31001 to a rate-limited turn ending', () => {
+    const result = VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-31001, 'Rate limited'), 0)
+    expect(result?.stopReason).toBe('rate_limit')
   })
 
-  it('returns undefined for non-permission methods', () => {
-    expect(VIBE_ACP_DIALECT.request?.('some/other_method', {})).toBeUndefined()
-  })
-
-  it('maps a -32000 cancellation to a cancelled turn ending', () => {
-    const result = VIBE_ACP_DIALECT.promptFailure?.(
-      new AcpAgentError(-32000, 'Cancelled by user'),
-      0
-    )
-    expect(result?.stopReason).toBe('cancelled')
+  it('reports -32000 as requiring sign-in', () => {
+    expect(
+      VIBE_ACP_DIALECT.authenticationRequired?.(new AcpAgentError(-32000, 'Unauthenticated'))
+    ).toBe(true)
+    expect(
+      VIBE_ACP_DIALECT.authenticationRequired?.(new AcpAgentError(-31001, 'Rate limited'))
+    ).toBe(false)
   })
 
   it('leaves other errors to the generic ACP handling', () => {
-    const result = VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-32000, 'Session lost'), 0)
-    expect(result).toBeUndefined()
+    expect(
+      VIBE_ACP_DIALECT.promptFailure?.(new AcpAgentError(-32002, 'Anything else'), 0)
+    ).toBeUndefined()
   })
 })
