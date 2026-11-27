@@ -10,12 +10,8 @@ import { VIBE_TRANSCRIPT_IMPORT } from './vibe-transcript-import'
 export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   agent: 'mistral-vibe',
   command: 'vibe-acp',
-  // Model selection: vibe-acp accepts a --model alias on new_session via ACP's sessionMeta.
-  // Orca passes it through sessionMeta; the ACP server reads it on session creation.
   args: () => [],
   env: {},
-  // Vibe-acp launches with a model option that names its alias (mistral-large, mistral-small, etc.).
-  launchesWithModel: true,
   dialect: VIBE_ACP_DIALECT,
   // Vibe uses browser OAuth sign-in via Mistral AI Studio, plus an optional API key.
   loginCommand: agentSessionSetupFor('mistral-vibe')?.loginCommand ?? [],
@@ -53,9 +49,6 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   compactionInstructions: true,
   transcriptImport: VIBE_TRANSCRIPT_IMPORT,
   sessionHistory: VIBE_SESSION_HISTORY,
-  // Vibe-acp starts the app-server in headless mode; no terminal.
-  // No own MCP servers for vibe-acp
-  ownMcpServers: async () => [],
   // Vibe pty launcher uses the unified harness; every session lands in history.
   keepsEverySession: true
 }

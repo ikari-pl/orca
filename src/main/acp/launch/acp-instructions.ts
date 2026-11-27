@@ -247,8 +247,7 @@ export const deliverCopilotInstructions = givenEachStart(async ({ text, folder, 
   return { env: { COPILOT_CUSTOM_INSTRUCTIONS_DIRS: inherited ? `${inherited},${dir}` : dir } }
 })
 
-// Vibe (mistral-vibe) keeps instructions with the session via its app-server's session store.
-// Passing via sessionMeta on new_session keeps the preamble across reopens (verified live on 3.1.5).
+// Vibe keeps instructions with the session in its app-server's session store.
 export const deliverVibeInstructions = keptWithSession(async ({ text }) => ({
   sessionMeta: { vibe: { system_prompt: text } }
 }))
