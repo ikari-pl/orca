@@ -30,9 +30,6 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   // `uv tool install` places the binary in ~/.local/bin (UV_TOOL_BIN_DIRECTORY default).
   installDirectories: ({ homePath }) => [join(homePath, '.local', 'bin')],
   minimumVersions: ['3.1.0'],
-  // Vibe has its own permission modes; map Orca's modes to vibe's.
-  // vibe-acp modes: ask, accept-edits, smart-approve, auto-approve
-  // Orca modes: ask, accept-edits, auto, full-access
   permissionModeConfig: {
     values: {
       ask: 'ask',

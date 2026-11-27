@@ -4,9 +4,7 @@ import {
   type StructuredAgentSessionHistory
 } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 
-// Mistral Vibe stores sessions and sign-in under ~/.vibe (or VIBE_HOME). The ACP server
-// (vibe-acp) and the interactive CLI (vibe) share the app-server's session store and ids.
-// The CLI resumes with `vibe --resume <uuid>`; a bare --resume opens its session picker.
+// The ACP server and the interactive CLI share ~/.vibe's (or VIBE_HOME's) session store and ids.
 function parseVibeResumeArgs(args: readonly string[]): StructuredAgentResumeInvocation | null {
   const index = args.findIndex(
     (token) => token.toLowerCase() === '--resume' || token.toLowerCase().startsWith('--resume=')

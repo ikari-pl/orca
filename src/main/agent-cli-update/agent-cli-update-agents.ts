@@ -159,7 +159,6 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
   },
   // `codebuddy update` follows how it was installed (npm, Homebrew or its native installer).
   codebuddy: { latest: () => npm('@tencent-ai/codebuddy-code'), plan: selfUpdate('update') },
-  // `vibe update` updates the vibe CLI.
   'mistral-vibe': { latest: () => npm('@mistralai/mistral-vibe'), plan: selfUpdate('update') }
 }
 

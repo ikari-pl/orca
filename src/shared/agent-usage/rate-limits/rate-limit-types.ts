@@ -200,7 +200,7 @@ export type RateLimitState = {
   cursorAuthConfigured: boolean
   /** Expose GLM Coding Plan key presence only; retain secret in main and keep ZCode visible across reloads/refreshes. */
   zcodePlanApiKeyConfigured?: boolean
-  /** True when MISTRAL_API_KEY is set or vibe has a stored sign-in (~/.vibe exists with auth). */
+  /** True when a whoami entry, MISTRAL_API_KEY, or the ~/.vibe/.env fallback is present. */
   mistralVibeAuthConfigured: boolean
   claudeTarget: RateLimitRuntimeTarget
   codexTarget: RateLimitRuntimeTarget

@@ -92,10 +92,9 @@ export async function vibeAuthConfigured(whoami: VibeWhoamiEntry | null): Promis
 }
 
 /**
- * Fetch Mistral Vibe usage. Plan info comes from vibe's local whoami cache. Real usage windows
- * are out of reach for now: browser-auth and API-key tokens live in the OS keyring, which Orca
- * does not read, and the only per-session usage vibe reports flows to the chat itself via ACP
- * usage_update. Windows stay null until vibe exposes an authenticated budget endpoint on disk.
+ * Usage windows are unreachable: auth tokens live in the OS keyring, and per-session usage
+ * flows to the chat via ACP usage_update. Plan info comes from the whoami cache until vibe
+ * exposes an authenticated budget endpoint on disk.
  */
 export async function fetchMistralVibeRateLimits(
   whoami: VibeWhoamiEntry | null
