@@ -87,7 +87,7 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
         eventName === 'UserPromptSubmit'
       )
     case 'mistral-vibe':
-      // TODO: Vibe uses ACP; map its events when known
+      // Why: the ACP chat owns turn boundaries; hook events carry no turn semantics yet.
       return false
   }
 }
@@ -260,7 +260,7 @@ export function extractToolFields(
     case 'kiro':
       return extractKiroToolFields(eventName, hookPayload)
     case 'mistral-vibe':
-      // TODO: Implement Vibe tool field extraction
+      // Why: no tool fields until its hook events are mapped.
       return {}
   }
 }

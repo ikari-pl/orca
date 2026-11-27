@@ -5,7 +5,6 @@ import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
 import { deliverVibeInstructions } from '../acp/launch/acp-instructions'
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { VIBE_SESSION_HISTORY } from './vibe-session-history'
-import { VIBE_TRANSCRIPT_IMPORT } from './vibe-transcript-import'
 
 export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   agent: 'mistral-vibe',
@@ -47,7 +46,8 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   instructions: deliverVibeInstructions,
   compaction: true,
   compactionInstructions: true,
-  transcriptImport: VIBE_TRANSCRIPT_IMPORT,
+  // Vibe's session journal format is not documented yet; import lands with a parser.
+  transcriptImport: null,
   sessionHistory: VIBE_SESSION_HISTORY,
   // Vibe pty launcher uses the unified harness; every session lands in history.
   keepsEverySession: true
