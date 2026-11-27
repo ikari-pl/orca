@@ -162,8 +162,7 @@ export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSou
   devin: PARSE,
   kimi: PARSE,
   muse: PARSE,
-  jcode: PARSE,
-  'mistral-vibe': PARSE
+  jcode: PARSE
 }
 
 /** Answer from scope sources alone, without the global recency pass (Workspace and Project). */

@@ -158,10 +158,12 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     visibleMuse !== null &&
     statusBarItems.includes('muse') &&
     isStatusBarItemAvailable('muse', detectedAgentIds)
+  // A stored sign-in or API key establishes usage independently of CLI detection.
   const showMistralVibe =
     visibleMistralVibe !== null &&
     statusBarItems.includes('mistral-vibe') &&
-    (rateLimits.mistralVibeAuthConfigured || isStatusBarItemAvailable('mistral-vibe', detectedAgentIds))
+    (rateLimits.mistralVibeAuthConfigured ||
+      isStatusBarItemAvailable('mistral-vibe', detectedAgentIds))
   // OpenCode Go usage can use web credentials independently of CLI detection.
   const visibleOpencodeGo = getVisibleUsageProvider('opencode-go', opencodeGo, usageSettings)
   const showOpencodeGo = visibleOpencodeGo !== null && statusBarItems.includes('opencode-go')

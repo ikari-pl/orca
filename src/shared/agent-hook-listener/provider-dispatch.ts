@@ -253,6 +253,10 @@ export function normalizeProviderEvent(input: {
     }
     case 'kiro':
       payload = normalizeKiroEvent(state, eventName, promptText, paneKey, hookPayload)
+      break
+    // Vibe's hook events are not normalized yet; its rows come from ACP session history.
+    case 'mistral-vibe':
+      payload = null
   }
   const replyCandidate = state.eventReplyCandidate
   state.eventReplyCandidate = undefined

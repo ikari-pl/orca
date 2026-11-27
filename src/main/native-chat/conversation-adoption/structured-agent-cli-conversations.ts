@@ -5,7 +5,7 @@ import {
   type AgentSessionAccountHome
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionProviderHandleLink } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import type { AiVaultAgent } from '../../../shared/ai-vault/contracts/ai-vault-types'
+import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { TUI_AGENT_CONFIG } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import { sessionIdFromFileName } from '../../ai-vault/parsing/session-scanner-accumulator'
 
@@ -91,7 +91,7 @@ export type StructuredAgentResumeInvocation = { target: string | null }
 
 export type StructuredAgentSessionHistory = {
   /** One CLI may own rows under several names; these also identify terminal-resume binaries. */
-  rowAgents: readonly AiVaultAgent[]
+  rowAgents: readonly TuiAgent[]
   rowSessionId: (link: AgentSessionProviderHandleLink) => string
   parseResumeArgs: (args: readonly string[]) => StructuredAgentResumeInvocation | null
   /** Defaults to case-insensitive rowSessionId equality. */
