@@ -11,6 +11,8 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
   args: () => [],
   env: {},
   dialect: VIBE_ACP_DIALECT,
+  // No `instructions`: vibe-acp's new_session accepts no sessionMeta and no prompt override,
+  // so a chat with standing instructions refuses to start rather than silently dropping them.
   // Vibe uses browser OAuth sign-in via Mistral AI Studio, plus an optional API key.
   loginCommand: agentSessionSetupFor('mistral-vibe')?.loginCommand ?? [],
   authMethod: ({ advertised, env }) => {
@@ -39,11 +41,8 @@ export const VIBE_ACP_LAUNCH_SPEC: AcpLaunchSpec = {
       'full-access': 'auto-approve'
     }
   },
-  // Model discovery: vibe-acp does not expose a standalone models endpoint.
-  // We list via a disposable session (same as Claude/Codex v1).
+  // Models come from the disposable session listing; the model config option carries them.
   modelDiscovery: { kind: 'session', listingNamesConfiguredModel: false },
-  // No `instructions`: vibe-acp's new_session accepts no sessionMeta and no prompt override,
-  // so a chat with standing instructions refuses to start rather than silently dropping them.
   compaction: true,
   compactionInstructions: true,
   // The app-server resumes by session id; there is no cross-session transcript import path.
