@@ -112,4 +112,93 @@ describe('Vibe dialect', () => {
       expect(result).toBeUndefined()
     }
   })
+
+  it('promptFailure maps code -31001 to rate_limit with parsed resetsAt', () => {
+    const at = Date.parse('2026-12-10T00:00:00.000Z')
+    const resetAt = '2026-12-10T01:30:00.000Z'
+    const result = VIBE_ACP_DIALECT.promptFailure?.(
+      new AcpAgentError(-31001, 'Usage limit exceeded', { reason: 'usage_limit', resetAt }),
+      at
+    )
+    expect(result).toEqual({
+      stopReason: 'rate_limit',
+      usageLimit: { resetsAt: Date.parse(resetAt) }
+    })
+  })
+
+  it('promptFailure omits usageLimit when code -31001 has missing or unparseable resetAt', () => {
+    const at = Date.parse('2026-12-10T00:00:00.000Z')
+    for (const data of [
+      undefined,
+      { reason: 'usage_limit' },
+      { reason: 'usage_limit', resetAt: 'not-a-date' },
+      { reason: 'other', resetAt: '2026-12-10T01:30:00.000Z' }
+    ]) {
+      const result = VIBE_ACP_DIALECT.promptFailure?.(
+        new AcpAgentError(-31001, 'Usage limit exceeded', data),
+        at
+      )
+      expect(result).toEqual({ stopReason: 'rate_limit' })
+    }
+  })
+
+  it('normalizeToolUpdate fills null oldText from previous_content on overwrites and leaves new files null', () => {
+    expect(VIBE_ACP_DIALECT.diffNullOldTextIsNewFile).toBe(true)
+
+    const overwrite = VIBE_ACP_DIALECT.normalizeToolUpdate?.({
+      toolCallId: 'call-1',
+      content: [{ type: 'diff', path: 'a.ts', oldText: null, newText: 'new' }],
+      rawOutput: { file_existed: true, previous_content: 'old' }
+    })
+    expect(overwrite?.content).toEqual([
+      { type: 'diff', path: 'a.ts', oldText: 'old', newText: 'new' }
+    ])
+
+    const newFile = VIBE_ACP_DIALECT.normalizeToolUpdate?.({
+      toolCallId: 'call-2',
+      content: [{ type: 'diff', path: 'b.ts', oldText: null, newText: 'created' }],
+      rawOutput: { file_existed: false }
+    })
+    expect(newFile?.content).toEqual([
+      { type: 'diff', path: 'b.ts', oldText: null, newText: 'created' }
+    ])
+  })
+
+  it('toolName reads _meta.tool_name when non-empty', () => {
+    expect(
+      VIBE_ACP_DIALECT.toolName?.({
+        toolCallId: 'call-1',
+        _meta: { tool_name: 'write_file' }
+      })
+    ).toBe('write_file')
+    expect(
+      VIBE_ACP_DIALECT.toolName?.({
+        toolCallId: 'call-2',
+        _meta: { tool_name: '' }
+      })
+    ).toBeUndefined()
+  })
+
+  it('skillDescription returns description only for the skill input hint', () => {
+    expect(
+      VIBE_ACP_DIALECT.skillDescription?.({
+        name: 'my-skill',
+        description: 'Does a thing',
+        input: { hint: 'instructions for the skill' }
+      })
+    ).toBe('Does a thing')
+    expect(
+      VIBE_ACP_DIALECT.skillDescription?.({
+        name: 'compact',
+        description: 'Compact context',
+        input: { hint: 'arguments' }
+      })
+    ).toBeNull()
+    expect(
+      VIBE_ACP_DIALECT.skillDescription?.({
+        name: 'help',
+        description: 'Show help'
+      })
+    ).toBeNull()
+  })
 })
